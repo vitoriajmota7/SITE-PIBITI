@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";
-import * as XLSX from "xlsx";
 
 export default function Lipidograma() {
   const navigate = useNavigate();
