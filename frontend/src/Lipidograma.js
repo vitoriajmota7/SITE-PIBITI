@@ -502,30 +502,8 @@ export default function Lipidograma() {
   );
 }
 
- const handleDownload = () => {
-   
-    const dados = [
-      ["Colesterol Total", form.colesterolTotal],
-      ["HDL", form.hdl],
-      ["Triglicerídeos", form.triglicerideos],
-      ["Glicose", form.glicose],
-      ["VLDL", resultado ? resultado.vldl : ""],
-      ["LDL", resultado ? resultado.ldl : ""],
-    ];
+ 
 
-  
-
-    // Create a worksheet
-    const ws = XLSX.utils.aoa_to_sheet(dados);
-
-    // Create a workbook and append the worksheet
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Lipidograma");
-
-    // Write the workbook to a file
-    XLSX.writeFile(wb, "lipidograma_resultados.xlsx");
-     
- };
   }
 
   function renderResultado({
