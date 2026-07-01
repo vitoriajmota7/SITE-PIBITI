@@ -343,7 +343,7 @@ const styles = {
   },
 
   renalBg: {
-    backgroundImage: "url('/renal.png')",
+    backgroundImage: "url('/Renal.png')",
   },
 
   overlay: {
