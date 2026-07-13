@@ -86,7 +86,6 @@ export default function Hematologia() {
   return "Ideal: < 121,66 | Alterado: ≥ 121,66";
     }
 
-    return "Referência informativa";
   }
 
   function getStatusConfig(tipo, valor) {
@@ -261,7 +260,6 @@ return {
   corTexto: "#075985",
   corBorda: "#7dd3fc",
 };
-
 
   return {
     status: "Informativo",
@@ -798,7 +796,8 @@ return {
                   estudada e contexto clínico.
                 </p>
               </div>
-<div style={styles.referenceSection}>
+
+            <div style={styles.referenceSection}>
   <div style={styles.referenceHeader}>
     <div style={styles.referenceIcon}>i</div>
 
@@ -867,7 +866,7 @@ return {
           <td style={styles.referenceTd}>&gt;1,56</td>
         </tr>
 
-        
+    
 
         <tr style={styles.referenceTrEven}>
           <td style={styles.referenceTdLabel}>Índice TyG</td>
@@ -1186,7 +1185,7 @@ const styles = {
     lineHeight: 1.5,
   },
 
-   referenceTableWrapper: {
+    referenceTableWrapper: {
     width: "100%",
     overflowX: "auto",
     border: "1px solid #dbe4ee",
@@ -1244,8 +1243,3 @@ const styles = {
     lineHeight: 1.7,
   },
 };
-
- 
-
-  
-
