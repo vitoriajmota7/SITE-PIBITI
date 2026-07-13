@@ -12,18 +12,53 @@ export default function Home() {
             src="/bioclin-logo.png"
             alt="Bioclin"
             style={styles.logoImage}
+            onClick={() => navigate("/")}
           />
         </div>
 
         <nav style={styles.nav}>
-          <button style={{ ...styles.navLink, ...styles.activeLink }}>
+          <button
+            type="button"
+            style={{ ...styles.navLink, ...styles.activeLink }}
+            onClick={() => navigate("/")}
+          >
             Home
           </button>
-          <button style={styles.navLink}>Lipidograma</button>
-          <button style={styles.navLink}>Hematologia</button>
-          <button style={styles.navLink}>Renal</button>
-
-          <button style={styles.navLink}>Contato</button>
+          <button
+            type="button"
+            style={styles.navLink}
+            onClick={() => navigate("/lipidograma")}
+          >
+            Lipidograma
+          </button>
+          <button
+            type="button"
+            style={styles.navLink}
+            onClick={() => navigate("/hematologia")}
+          >
+            Hematologia
+          </button>
+          <button
+            type="button"
+            style={styles.navLink}
+            onClick={() => navigate("/renal")}
+          >
+            Renal
+          </button>
+          <button
+            type="button"
+            style={styles.navLink}
+            onClick={() => navigate("/importacao")}
+          >
+            Importação
+          </button>
+          <button
+            type="button"
+            style={styles.navLink}
+            onClick={() => navigate("/")}
+          >
+            Contato
+          </button>
         </nav>
       </header>
 
@@ -31,14 +66,18 @@ export default function Home() {
         <section style={styles.heroSection}>
           <div style={{ ...styles.heroBg, ...styles.colesterolBg }}>
             <div style={styles.overlay} />
-            <div style={styles.content}>
-              <p style={styles.badge}>Bioquímica</p>
-              <h1 style={styles.title}>Colesterol total e frações</h1>
-              <p style={styles.subtitle}>
-                Acesse a calculadora para estimar LDL-c por Friedewald, Martin e
-                Sampson, além de IMC, colesterol não-HDL e relações lipídicas.
-              </p>
+            <div style={styles.heroInner}>
+              <div style={styles.content}>
+                <p style={styles.badge}>Bioquímica</p>
+                <h1 style={styles.title}>Colesterol total e frações</h1>
+                <p style={styles.subtitle}>
+                  Acesse a calculadora para estimar LDL-c por Friedewald, Martin e
+                  Sampson, além de IMC, colesterol não-HDL e relações lipídicas.
+                </p>
+              </div>
+
               <button
+                type="button"
                 style={styles.primaryButton}
                 onClick={() => navigate("/lipidograma")}
               >
@@ -51,14 +90,18 @@ export default function Home() {
         <section style={styles.heroSection}>
           <div style={{ ...styles.heroBg, ...styles.hematologiaBg }}>
             <div style={styles.overlay} />
-            <div style={styles.contentSmall}>
-              <p style={styles.badge}>Hematologia</p>
-              <h2 style={styles.sectionTitle}>Parâmetros aterogênicos</h2>
-              <p style={styles.sectionText}>
-                Acesse a calculadora para obter NLR, AIP, PLR, SII, SIRI, MHR,
-                TyG e TyG × IMC.
-              </p>
+            <div style={styles.heroInner}>
+              <div style={styles.contentSmall}>
+                <p style={styles.badge}>Hematologia</p>
+                <h2 style={styles.sectionTitle}>Parâmetros aterogênicos</h2>
+                <p style={styles.sectionText}>
+                  Acesse a calculadora para obter NLR, AIP, PLR, SII, SIRI, MHR,
+                  TyG e TyG × IMC.
+                </p>
+              </div>
+
               <button
+                type="button"
                 style={styles.primaryButton}
                 onClick={() => navigate("/hematologia")}
               >
@@ -71,14 +114,18 @@ export default function Home() {
         <section style={styles.heroSection}>
           <div style={{ ...styles.heroBg, ...styles.renalBg }}>
             <div style={styles.overlay} />
-            <div style={styles.contentSmall}>
-              <p style={styles.badge}>Renal</p>
-              <h2 style={styles.sectionTitle}>Função renal</h2>
-              <p style={styles.sectionText}>
-                Acesse a calculadora para estimar parâmetros relacionados à
-                função renal e avaliação clínica complementar.
-              </p>
+            <div style={styles.heroInner}>
+              <div style={styles.contentSmall}>
+                <p style={styles.badge}>Renal</p>
+                <h2 style={styles.sectionTitle}>Função renal</h2>
+                <p style={styles.sectionText}>
+                  Acesse a calculadora para estimar parâmetros relacionados à
+                  função renal e avaliação clínica complementar.
+                </p>
+              </div>
+
               <button
+                type="button"
                 style={styles.primaryButton}
                 onClick={() => navigate("/renal")}
               >
@@ -89,7 +136,26 @@ export default function Home() {
         </section>
 
         <section style={styles.catalogSection}>
-          <p style={styles.catalogIntro}></p>
+          <div style={styles.importBanner}>
+            <div>
+              <p style={styles.importBadge}>Nova página</p>
+              <h2 style={styles.importTitle}>
+                Importar e editar planilhas exportadas
+              </h2>
+              <p style={styles.importText}>
+                Carregue o arquivo gerado pelo sistema, revise os pacientes por
+                categoria e reexporte a planilha com os dados ajustados.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              style={styles.importButton}
+              onClick={() => navigate("/importacao")}
+            >
+              Abrir importação
+            </button>
+          </div>
 
           <div style={styles.catalogCard}>
             <div style={styles.catalogImageArea}>
@@ -104,155 +170,81 @@ export default function Home() {
               <div style={styles.categoryBlock}>
                 <h2 style={styles.categoryTitle}>Lipidograma</h2>
 
-                <button
-                  style={styles.linkButton}
-                  onClick={() => navigate("/lipidograma")}
-                >
-                  Colesterol total e frações
-                </button>
+                {[
+                  "Colesterol total e frações",
+                  "Colesterol não-HDL",
+                  "Relação TG / HDL-c",
+                  "Relação CT / HDL-c",
+                ].map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    style={styles.linkButton}
+                    onClick={() => navigate("/lipidograma")}
+                  >
+                    {item}
+                  </button>
+                ))}
 
-                <button
-                  style={styles.linkButton}
-                  onClick={() => navigate("/lipidograma")}
-                >
-                  Colesterol não-HDL
-                </button>
-
-                <button
-                  style={styles.linkButton}
-                  onClick={() => navigate("/lipidograma")}
-                >
-                  Relação TG / HDL-c
-                </button>
-
-                <button
-                  style={styles.linkButton}
-                  onClick={() => navigate("/lipidograma")}
-                >
-                  Relação CT / HDL-c
-                </button>
-
-                <button
-                  style={styles.linkButton}
-                  onClick={() => navigate("/hematologia")}
-                >
-                  Índice Aterogênico de Plasma (AIP)
-                </button>
-
-                <button
-                  style={styles.linkButton}
-                  onClick={() => navigate("/hematologia")}
-                >
-                  Índice TyG
-                </button>
-
-                <button
-                  style={styles.linkButton}
-                  onClick={() => navigate("/hematologia")}
-                >
-                  TyG × IMC
-                </button>
+                {[
+                  "Índice Aterogênico de Plasma (AIP)",
+                  "Índice TyG",
+                  "TyG × IMC",
+                ].map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    style={styles.linkButton}
+                    onClick={() => navigate("/hematologia")}
+                  >
+                    {item}
+                  </button>
+                ))}
               </div>
 
               <div style={styles.categoryBlock}>
                 <h2 style={styles.categoryTitle}>Hematologia</h2>
 
-                <button
-                  style={styles.linkButton}
-                  onClick={() => navigate("/hematologia")}
-                >
-                  Relação Neutrófilos / Linfócitos (NLR)
-                </button>
-
-                <button
-                  style={styles.linkButton}
-                  onClick={() => navigate("/hematologia")}
-                >
-                  Relação Plaquetas / Linfócitos (PLR)
-                </button>
-
-                <button
-                  style={styles.linkButton}
-                  onClick={() => navigate("/hematologia")}
-                >
-                  Índice Inflamatório Sistêmico (SII)
-                </button>
-
-                <button
-                  style={styles.linkButton}
-                  onClick={() => navigate("/hematologia")}
-                >
-                  Índice de Resposta Inflamatória Sistêmica (SIRI)
-                </button>
-
-                <button
-                  style={styles.linkButton}
-                  onClick={() => navigate("/hematologia")}
-                >
-                  Relação Monócitos / HDL-c (MHR)
-                </button>
+                {[
+                  "Relação Neutrófilos / Linfócitos (NLR)",
+                  "Relação Plaquetas / Linfócitos (PLR)",
+                  "Índice Inflamatório Sistêmico (SII)",
+                  "Índice de Resposta Inflamatória Sistêmica (SIRI)",
+                  "Relação Monócitos / HDL-c (MHR)",
+                ].map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    style={styles.linkButton}
+                    onClick={() => navigate("/hematologia")}
+                  >
+                    {item}
+                  </button>
+                ))}
               </div>
 
               <div style={styles.categoryBlock}>
                 <h2 style={styles.categoryTitle}>Renal</h2>
 
-                <button
-                  style={styles.linkButton}
-                  onClick={() => navigate("/renal")}
-                >
-                  Creatinina sérica
-                </button>
-
-                <button
-                  style={styles.linkButton}
-                  onClick={() => navigate("/renal")}
-                >
-                  Creatinina urinária
-                </button>
-
-                <button
-                  style={styles.linkButton}
-                  onClick={() => navigate("/renal")}
-                >
-                  Albuminúria
-                </button>
-
-                <button
-                  style={styles.linkButton}
-                  onClick={() => navigate("/renal")}
-                >
-                  Uréia
-                </button>
-
-                <button
-                  style={styles.linkButton}
-                  onClick={() => navigate("/renal")}
-                >
-                 Taxa de filtração glomerular
-                </button>
-
-                <button
-                  style={styles.linkButton}
-                  onClick={() => navigate("/renal")}
-                >
-                   Relação Ureia/Creatinina
-                </button>
-
-                <button
-                  style={styles.linkButton}
-                  onClick={() => navigate("/renal")}
-                >
-                RACU = (Albumina urinaria /Creatinina urinária)         
-     </button>
-
-<button
-                  style={styles.linkButton}
-                  onClick={() => navigate("/renal")}
-                > Equação de Relação de Risco de Falha Renal (KRFE)
-
-     </button>
-     
-
+                {[
+                  "Creatinina sérica",
+                  "Creatinina urinária",
+                  "Albuminúria",
+                  "Ureia",
+                  "Taxa de filtração glomerular",
+                  "Relação Ureia/Creatinina",
+                  "RACU = (Albumina urinária / Creatinina urinária)",
+                  "Equação de Relação de Risco de Falha Renal (KRFE)",
+                ].map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    style={styles.linkButton}
+                    onClick={() => navigate("/renal")}
+                  >
+                    {item}
+                  </button>
+                ))}
               </div>
             </div>
           </div>
@@ -267,7 +259,6 @@ const styles = {
     minHeight: "100vh",
     background: "#08111f",
   },
-
   header: {
     width: "100%",
     maxWidth: "1280px",
@@ -278,25 +269,22 @@ const styles = {
     justifyContent: "space-between",
     gap: "20px",
   },
-
   logoContainer: {
     display: "flex",
     alignItems: "center",
   },
-
   logoImage: {
     height: "58px",
     objectFit: "contain",
     display: "block",
+    cursor: "pointer",
   },
-
   nav: {
     display: "flex",
     alignItems: "center",
     gap: "26px",
     flexWrap: "wrap",
   },
-
   navLink: {
     background: "transparent",
     border: "none",
@@ -305,74 +293,68 @@ const styles = {
     cursor: "pointer",
     padding: "8px 0",
   },
-
   activeLink: {
     color: "#22c7c7",
     borderBottom: "2px solid #22c7c7",
   },
-
   main: {
     width: "100%",
     maxWidth: "1280px",
     margin: "0 auto",
     padding: "8px 28px 40px",
   },
-
   heroSection: {
-    marginBottom: "28px",
+    marginBottom: "24px",
   },
-
   heroBg: {
     position: "relative",
-    minHeight: "540px",
-    borderRadius: "28px",
+    minHeight: "220px",
+    borderRadius: "24px",
     overflow: "hidden",
     backgroundSize: "cover",
     backgroundPosition: "center",
-    boxShadow: "0 16px 40px rgba(0,0,0,0.25)",
+    boxShadow: "0 14px 40px rgba(0,0,0,0.18)",
     display: "flex",
     alignItems: "center",
   },
-
+  heroInner: {
+    position: "relative",
+    zIndex: 1,
+    width: "100%",
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: "20px",
+    flexWrap: "wrap",
+    padding: "24px 28px",
+  },
   colesterolBg: {
     backgroundImage: "url('/laboratorio.jpg')",
   },
-
   hematologiaBg: {
     backgroundImage: "url('/hemato.jpg')",
   },
-
   renalBg: {
     backgroundImage: "url('/Renal.png')",
   },
-
   overlay: {
     position: "absolute",
     inset: 0,
     background:
       "linear-gradient(90deg, rgba(7,15,30,0.86) 0%, rgba(7,15,30,0.72) 45%, rgba(7,15,30,0.54) 100%)",
   },
-
   content: {
-    position: "relative",
-    zIndex: 1,
-    maxWidth: "700px",
-    padding: "48px",
+    maxWidth: "760px",
     color: "#ffffff",
   },
-
   contentSmall: {
-    position: "relative",
-    zIndex: 1,
-    maxWidth: "720px",
-    padding: "40px 48px",
+    maxWidth: "760px",
     color: "#ffffff",
   },
-
   badge: {
     display: "inline-block",
     margin: 0,
-    marginBottom: "18px",
+    marginBottom: "10px",
     padding: "8px 14px",
     borderRadius: "999px",
     background: "rgba(34, 199, 199, 0.14)",
@@ -381,42 +363,84 @@ const styles = {
     fontWeight: 700,
     border: "1px solid rgba(126, 231, 231, 0.28)",
   },
-
   title: {
     margin: 0,
-    fontSize: "56px",
-    lineHeight: 1.08,
+    fontSize: "30px",
+    lineHeight: 1.2,
     fontWeight: 800,
     letterSpacing: "-0.02em",
   },
-
   subtitle: {
-    marginTop: "18px",
-    marginBottom: "28px",
-    fontSize: "18px",
-    lineHeight: 1.75,
+    marginTop: "10px",
+    marginBottom: "18px",
+    fontSize: "15px",
+    lineHeight: 1.6,
     color: "rgba(255,255,255,0.84)",
-    maxWidth: "660px",
+    maxWidth: "720px",
   },
-
   sectionTitle: {
     margin: 0,
-    fontSize: "40px",
-    lineHeight: 1.15,
+    fontSize: "30px",
+    lineHeight: 1.2,
     fontWeight: 800,
     letterSpacing: "-0.02em",
   },
-
   sectionText: {
-    marginTop: "16px",
-    marginBottom: "24px",
-    fontSize: "17px",
-    lineHeight: 1.7,
+    marginTop: "10px",
+    marginBottom: "18px",
+    fontSize: "15px",
+    lineHeight: 1.6,
     color: "rgba(255,255,255,0.82)",
-    maxWidth: "620px",
+    maxWidth: "720px",
   },
-
   primaryButton: {
+    background: "#22c7c7",
+    color: "#06222a",
+    border: "none",
+    borderRadius: "14px",
+    padding: "12px 18px",
+    fontSize: "15px",
+    fontWeight: 800,
+    cursor: "pointer",
+  },
+  catalogSection: {
+    marginTop: "42px",
+    marginBottom: "10px",
+  },
+  importBanner: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: "20px",
+    flexWrap: "wrap",
+    marginBottom: "24px",
+    background: "linear-gradient(135deg, #0f172a 0%, #164e63 100%)",
+    borderRadius: "24px",
+    padding: "24px 28px",
+    boxShadow: "0 14px 40px rgba(0,0,0,0.18)",
+  },
+  importBadge: {
+    margin: 0,
+    marginBottom: "10px",
+    color: "#67e8f9",
+    fontWeight: 700,
+    textTransform: "uppercase",
+    letterSpacing: "0.08em",
+    fontSize: "12px",
+  },
+  importTitle: {
+    margin: 0,
+    color: "#ffffff",
+    fontSize: "28px",
+  },
+  importText: {
+    marginTop: "10px",
+    marginBottom: 0,
+    color: "rgba(255,255,255,0.78)",
+    maxWidth: "760px",
+    lineHeight: 1.6,
+  },
+  importButton: {
     background: "#22c7c7",
     color: "#06222a",
     border: "none",
@@ -426,19 +450,6 @@ const styles = {
     fontWeight: 800,
     cursor: "pointer",
   },
-
-  catalogSection: {
-    marginTop: "42px",
-    marginBottom: "10px",
-  },
-
-  catalogIntro: {
-    textAlign: "center",
-    color: "rgba(255,255,255,0.72)",
-    fontSize: "17px",
-    marginBottom: "24px",
-  },
-
   catalogCard: {
     display: "grid",
     gridTemplateColumns: "1.1fr 1fr",
@@ -448,20 +459,17 @@ const styles = {
     padding: "28px",
     boxShadow: "0 14px 40px rgba(15,23,42,0.18)",
   },
-
   catalogImageArea: {
     minHeight: "520px",
     borderRadius: "24px",
     overflow: "hidden",
   },
-
   catalogImage: {
     width: "100%",
     height: "100%",
     objectFit: "cover",
     display: "block",
   },
-
   catalogContent: {
     display: "flex",
     flexDirection: "column",
@@ -469,13 +477,11 @@ const styles = {
     gap: "42px",
     padding: "8px 6px",
   },
-
   categoryBlock: {
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
   },
-
   categoryTitle: {
     margin: 0,
     marginBottom: "16px",
@@ -484,7 +490,6 @@ const styles = {
     fontWeight: 800,
     letterSpacing: "-0.02em",
   },
-
   linkButton: {
     background: "transparent",
     border: "none",

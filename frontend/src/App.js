@@ -5,6 +5,7 @@ import Home from "./Home";
 import Lipidograma from "./Lipidograma";
 import Hematologia from "./Hematologia";
 import Renal from "./Renal";
+import Importacao from "./Importacao";
 
 export default function App() {
   return (
@@ -18,6 +19,8 @@ export default function App() {
         <Route path="/hematologia" element={<Hematologia />} />
 
         <Route path="/renal" element={<Renal />} />
+
+        <Route path="/importacao" element={<Importacao />} />
 
       </Routes>
     </BrowserRouter>

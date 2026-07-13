@@ -1,5 +1,10 @@
 import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import ExportResultsButton from "./ExportResultsButton";
+import {
+  hasStoredCalculatorResults,
+  saveCalculatorResult,
+} from "./exportResults";
 
 export default function Hematologia() {
   const navigate = useNavigate();
@@ -21,6 +26,9 @@ export default function Hematologia() {
 
   const [resultado, setResultado] = useState(null);
   const [erro, setErro] = useState("");
+  const [hasExportData, setHasExportData] = useState(() =>
+    hasStoredCalculatorResults()
+  );
 
   function getNavStyle(path) {
     const ativo = location.pathname === path;
@@ -52,62 +60,38 @@ export default function Hematologia() {
     }
 
     if (tipo === "nlr") {
-      return "Referência informativa: interpretar conforme contexto clínico e laboratorial.";
+  return "Ideal: < 2 | Alterado: ≥ 2";
     }
 
     if (tipo === "plr") {
-      return "Referência informativa: interpretar conforme contexto clínico e laboratorial.";
+  return "Ideal: < 180 | Alterado: ≥ 180";
     }
 
     if (tipo === "sii") {
-      return "Referência informativa: interpretar conforme contexto clínico e laboratorial.";
+  return "Ideal: < 754 | Risco: ≥ 754";
     }
 
     if (tipo === "siri") {
-      return "Referência informativa: interpretar conforme contexto clínico e laboratorial.";
-    }
+  return "Ideal: ≤ 1,56 | Risco: > 1,56";    }
 
     if (tipo === "mhr") {
       return "Referência informativa: interpretar conforme contexto clínico e laboratorial.";
     }
 
     if (tipo === "tyg") {
-      return "Referência informativa: valores maiores podem sugerir pior perfil metabólico.";
+  return "Ideal: < 4,65 | Alterado: ≥ 4,65";
     }
 
     if (tipo === "tygImc") {
-      return "Referência informativa: valores maiores podem sugerir pior perfil metabólico.";
+  return "Ideal: < 121,66 | Alterado: ≥ 121,66";
     }
 
     return "Referência informativa";
   }
 
   function getStatusConfig(tipo, valor) {
-    if (tipo === "imc") {
-      if (valor < 18.5) {
-        return {
-          status: "Alterado",
-          corFundo: "#fee2e2",
-          corTexto: "#991b1b",
-          corBorda: "#fca5a5",
-        };
-      }
-      if (valor < 25) {
-        return {
-          status: "Satisfatório",
-          corFundo: "#dcfce7",
-          corTexto: "#166534",
-          corBorda: "#86efac",
-        };
-      }
-      if (valor < 30) {
-        return {
-          status: "Atenção",
-          corFundo: "#fef3c7",
-          corTexto: "#92400e",
-          corBorda: "#fcd34d",
-        };
-      }
+  if (tipo === "imc") {
+    if (valor < 18.5) {
       return {
         status: "Alterado",
         corFundo: "#fee2e2",
@@ -115,38 +99,180 @@ export default function Hematologia() {
         corBorda: "#fca5a5",
       };
     }
-
-    if (tipo === "aip") {
-      if (valor < 0.11) {
-        return {
-          status: "Satisfatório",
-          corFundo: "#dcfce7",
-          corTexto: "#166534",
-          corBorda: "#86efac",
-        };
-      }
-      if (valor <= 0.21) {
-        return {
-          status: "Atenção",
-          corFundo: "#fef3c7",
-          corTexto: "#92400e",
-          corBorda: "#fcd34d",
-        };
-      }
+    if (valor < 25) {
       return {
-        status: "Alterado",
-        corFundo: "#fee2e2",
-        corTexto: "#991b1b",
-        corBorda: "#fca5a5",
+        status: "Satisfatório",
+        corFundo: "#dcfce7",
+        corTexto: "#166534",
+        corBorda: "#86efac",
+      };
+    }
+    if (valor < 30) {
+      return {
+        status: "Atenção",
+        corFundo: "#fef3c7",
+        corTexto: "#92400e",
+        corBorda: "#fcd34d",
+      };
+    }
+    return {
+      status: "Alterado",
+      corFundo: "#fee2e2",
+      corTexto: "#991b1b",
+      corBorda: "#fca5a5",
+    };
+  }
+
+  if (tipo === "aip") {
+    if (valor < 0.11) {
+      return {
+        status: "Satisfatório",
+        corFundo: "#dcfce7",
+        corTexto: "#166534",
+        corBorda: "#86efac",
+      };
+    }
+    if (valor <= 0.21) {
+      return {
+        status: "Atenção",
+        corFundo: "#fef3c7",
+        corTexto: "#92400e",
+        corBorda: "#fcd34d",
+      };
+    }
+    return {
+      status: "Alterado",
+      corFundo: "#fee2e2",
+      corTexto: "#991b1b",
+      corBorda: "#fca5a5",
+    };
+  }
+
+  if (tipo === "nlr") {
+    if (valor < 2) {
+      return {
+        status: "Ideal",
+        corFundo: "#dcfce7",
+        corTexto: "#166534",
+        corBorda: "#86efac",
       };
     }
 
     return {
-      status: "Informativo",
-      corFundo: "#e0f2fe",
-      corTexto: "#075985",
-      corBorda: "#7dd3fc",
+      status: "Alterado",
+      corFundo: "#fee2e2",
+      corTexto: "#991b1b",
+      corBorda: "#fca5a5",
     };
+    
+  }
+  if (tipo === "sii") {
+  if (valor < 754) {
+    return {
+      status: "Ideal",
+      corFundo: "#dcfce7",
+      corTexto: "#166534",
+      corBorda: "#86efac",
+    };
+  }
+
+  return {
+    status: "Risco",
+    corFundo: "#fee2e2",
+    corTexto: "#991b1b",
+    corBorda: "#fca5a5",
+  };
+}
+if (tipo === "plr") {
+  if (valor < 180) {
+    return {
+      status: "Ideal",
+      corFundo: "#dcfce7",
+      corTexto: "#166534",
+      corBorda: "#86efac",
+    };
+  }
+
+  return {
+    status: "Alterado",
+    corFundo: "#fee2e2",
+    corTexto: "#991b1b",
+    corBorda: "#fca5a5",
+  };
+}
+// SIRI
+if (tipo === "siri") {
+  if (valor <= 1.56) {
+    return {
+      status: "Ideal",
+      corFundo: "#dcfce7",
+      corTexto: "#166534",
+      corBorda: "#86efac",
+    };
+  }
+
+  return {
+    status: "Risco",
+    corFundo: "#fee2e2",
+    corTexto: "#991b1b",
+    corBorda: "#fca5a5",
+  };
+}
+// TyG
+if (tipo === "tyg") {
+  if (valor < 4.65) {
+    return {
+      status: "Ideal",
+      corFundo: "#dcfce7",
+      corTexto: "#166534",
+      corBorda: "#86efac",
+    };
+  }
+
+  return {
+    status: "Alterado",
+    corFundo: "#fee2e2",
+    corTexto: "#991b1b",
+    corBorda: "#fca5a5",
+  };
+}
+
+// TyG × IMC
+if (tipo === "tygImc") {
+  if (valor < 121.66) {
+    return {
+      status: "Ideal",
+      corFundo: "#dcfce7",
+      corTexto: "#166534",
+      corBorda: "#86efac",
+    };
+  }
+
+  return {
+    status: "Alterado",
+    corFundo: "#fee2e2",
+    corTexto: "#991b1b",
+    corBorda: "#fca5a5",
+  };
+}
+return {
+  status: "Informativo",
+  corFundo: "#e0f2fe",
+  corTexto: "#075985",
+  corBorda: "#7dd3fc",
+};
+
+
+  return {
+    status: "Informativo",
+    corFundo: "#e0f2fe",
+    corTexto: "#075985",
+    corBorda: "#7dd3fc",
+  };
+}
+
+  function handleExportEmpty() {
+    setErro("Faça pelo menos um cálculo antes de exportar a planilha.");
   }
 
   function calcularTudo(e) {
@@ -208,7 +334,7 @@ export default function Hematologia() {
     const tyG = Math.log((triglicerideos * glicose) / 2);
     const tyGImc = tyG * imc;
 
-    setResultado({
+    const novoResultado = {
       dadosPaciente: {
         sexo: form.sexo,
         idade,
@@ -246,7 +372,59 @@ export default function Hematologia() {
         tyG: getStatusConfig("tyg", tyG),
         tyGImc: getStatusConfig("tygImc", tyGImc),
       },
+    };
+
+    setResultado(novoResultado);
+
+    saveCalculatorResult("hematologia", {
+      patient: novoResultado.dadosPaciente,
+      results: {
+        IMC: novoResultado.imc,
+        NLR: novoResultado.nlr,
+        AIP: novoResultado.aip,
+        PLR: novoResultado.plr,
+        SII: novoResultado.sii,
+        SIRI: novoResultado.siri,
+        MHR: novoResultado.mhr,
+        TyG: novoResultado.tyG,
+        "TyG x IMC": novoResultado.tyGImc,
+      },
+      units: {
+        IMC: "kg/m2",
+        NLR: "",
+        AIP: "",
+        PLR: "",
+        SII: "",
+        SIRI: "",
+        MHR: "",
+        TyG: "",
+        "TyG x IMC": "",
+      },
+      statuses: {
+        IMC: novoResultado.classificacoes.imc.status,
+        NLR: novoResultado.classificacoes.nlr.status,
+        AIP: novoResultado.classificacoes.aip.status,
+        PLR: novoResultado.classificacoes.plr.status,
+        SII: novoResultado.classificacoes.sii.status,
+        SIRI: novoResultado.classificacoes.siri.status,
+        MHR: novoResultado.classificacoes.mhr.status,
+        TyG: novoResultado.classificacoes.tyG.status,
+        "TyG x IMC": novoResultado.classificacoes.tyGImc.status,
+      },
+      references: {
+        IMC: novoResultado.referencias.imc,
+        NLR: novoResultado.referencias.nlr,
+        AIP: novoResultado.referencias.aip,
+        PLR: novoResultado.referencias.plr,
+        SII: novoResultado.referencias.sii,
+        SIRI: novoResultado.referencias.siri,
+        MHR: novoResultado.referencias.mhr,
+        TyG: novoResultado.referencias.tyG,
+        "TyG x IMC": novoResultado.referencias.tyGImc,
+      },
     });
+
+    setHasExportData(true);
   }
 
   function renderResultado({
@@ -311,13 +489,20 @@ export default function Hematologia() {
           </button>
 
           <button
-            style={getNavStyle("/Renal")}
-            onClick={() => navigate("/Renal")}
+            style={getNavStyle("/renal")}
+            onClick={() => navigate("/renal")}
           >
             Renal
           </button>
 
-          <button style={styles.navLink}>Contato</button>
+          <button
+            style={getNavStyle("/importacao")}
+            onClick={() => navigate("/importacao")}
+          >
+            Importação
+          </button>
+
+          <button style={styles.navLink} onClick={() => navigate("/")}>Contato</button>
         </nav>
       </header>
 
@@ -428,6 +613,8 @@ export default function Hematologia() {
                   type="number"
                   step="0.01"
                   name="plaquetas"
+                  placeholder="Ex: 200.000"
+
                   value={form.plaquetas}
                   onChange={handleChange}
                  
@@ -475,9 +662,22 @@ export default function Hematologia() {
               </div>
             </div>
 
-            <button type="submit" style={styles.button}>
-              Calcular
-            </button>
+            <div style={styles.actions}>
+              <button type="submit" style={styles.button}>
+                Calcular
+              </button>
+
+              <ExportResultsButton
+                disabled={!hasExportData}
+                onExported={() => setErro("")}
+                onEmpty={handleExportEmpty}
+                style={{
+                  ...styles.button,
+                  ...styles.secondaryButton,
+                  ...(hasExportData ? null : styles.disabledButton),
+                }}
+              />
+            </div>
           </form>
 
           {erro && <div style={styles.error}>{erro}</div>}
@@ -598,102 +798,108 @@ export default function Hematologia() {
                   estudada e contexto clínico.
                 </p>
               </div>
+<div style={styles.referenceSection}>
+  <div style={styles.referenceHeader}>
+    <div style={styles.referenceIcon}>i</div>
 
-              <div style={styles.referenceSection}>
-                <div style={styles.referenceHeader}>
-                  <div style={styles.referenceIcon}>i</div>
+    <div>
+      <h3 style={styles.referenceTitle}>
+        Referências gerais dos índices
+      </h3>
 
-                  <div>
-                    <h3 style={styles.referenceTitle}>
-                      Referências gerais dos índices
-                    </h3>
-                    <p style={styles.referenceSubtitle}>
-                      Faixas informativas para os parâmetros exibidos nesta
-                      calculadora.
-                    </p>
-                  </div>
-                </div>
-
-               
-               
-               
-                <div style={styles.referenceTableWrapper}>
-                  <table style={styles.referenceTable}>
-                    <thead>
-                      <tr>
-                        <th style={styles.referenceTh}>Componente</th>
-                        <th style={styles.referenceTh}>Faixa / interpretação</th>
-                        <th style={styles.referenceTh}>Observação</th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      <tr style={styles.referenceTrOdd}>
-                        <td style={styles.referenceTdLabel}>IMC</td>
-                        <td style={styles.referenceTd}>18,5 a 24,9</td>
-                        <td style={styles.referenceTd}>
-                          Faixa geral considerada satisfatória
-                        </td>
-                      </tr>
-
-                      <tr style={styles.referenceTrEven}>
-                        <td style={styles.referenceTdLabel}>AIP</td>
-                        <td style={styles.referenceTd}>
-                          &lt; 0,11 | 0,11–0,21 | &gt; 0,21
-                        </td>
-                        <td style={styles.referenceTd}>
-                          Menor risco, intermediário e aumentado
-                        </td>
-                      </tr>
-
-                      <tr style={styles.referenceTrOdd}>
-                        <td style={styles.referenceTdLabel}>NLR</td>
-                        <td style={styles.referenceTd}>Sem ponto de corte fixo</td>
-                        <td style={styles.referenceTd}>
-                          Interpretar conforme contexto clínico
-                        </td>
-                      </tr>
-
-                      <tr style={styles.referenceTrEven}>
-                        <td style={styles.referenceTdLabel}>PLR</td>
-                        <td style={styles.referenceTd}>Sem ponto de corte fixo</td>
-                        <td style={styles.referenceTd}>
-                          Interpretar conforme contexto clínico
-                        </td>
-                      </tr>
-
-                      <tr style={styles.referenceTrOdd}>
-                        <td style={styles.referenceTdLabel}>SII / SIRI</td>
-                        <td style={styles.referenceTd}>Sem ponto de corte fixo</td>
-                        <td style={styles.referenceTd}>
-                          Uso principalmente complementar
-                        </td>
-                      </tr>
-
-                      <tr style={styles.referenceTrEven}>
-                        <td style={styles.referenceTdLabel}>TyG / TyG × IMC</td>
-                        <td style={styles.referenceTd}>Valores mais altos</td>
-                        <td style={styles.referenceTd}>
-                          Podem sugerir pior perfil metabólico
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  
-                </div>
-
-                <p style={styles.referenceNote}>
-                  Nota: estes valores são informativos. A interpretação final deve
-                  considerar unidades laboratoriais, método analítico, quadro
-                  clínico e orientação profissional.
-                </p>
-              </div>
-            </>
-          )}
-        </div>
-      </main>
+      <p style={styles.referenceSubtitle}>
+        Faixas informativas para os parâmetros exibidos nesta calculadora.
+      </p>
     </div>
-  );
+  </div>
+
+  <div style={styles.referenceTableWrapper}>
+    <table style={styles.referenceTable}>
+      <thead>
+        <tr>
+          <th style={styles.referenceTh}>Componente</th>
+          <th style={styles.referenceTh}>Satisfatório / Ideal</th>
+          <th style={styles.referenceTh}>Atenção</th>
+          <th style={styles.referenceTh}>Alterado / Risco</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr style={styles.referenceTrOdd}>
+          <td style={styles.referenceTdLabel}>IMC</td>
+          <td style={styles.referenceTd}>18,5–24,9 kg/m²</td>
+          <td style={styles.referenceTd}>25,0–29,9 kg/m²</td>
+          <td style={styles.referenceTd}>&lt;18,5 ou ≥30 kg/m²</td>
+        </tr>
+
+        <tr style={styles.referenceTrEven}>
+          <td style={styles.referenceTdLabel}>AIP</td>
+          <td style={styles.referenceTd}>&lt;0,11</td>
+          <td style={styles.referenceTd}>0,11–0,21</td>
+          <td style={styles.referenceTd}>&gt;0,21</td>
+        </tr>
+
+        <tr style={styles.referenceTrOdd}>
+          <td style={styles.referenceTdLabel}>NLR</td>
+          <td style={styles.referenceTd}>&lt;2</td>
+          <td style={styles.referenceTd}>—</td>
+          <td style={styles.referenceTd}>≥2</td>
+        </tr>
+
+        <tr style={styles.referenceTrEven}>
+          <td style={styles.referenceTdLabel}>PLR</td>
+          <td style={styles.referenceTd}>&lt;180</td>
+          <td style={styles.referenceTd}>—</td>
+          <td style={styles.referenceTd}>≥180</td>
+        </tr>
+
+        <tr style={styles.referenceTrOdd}>
+          <td style={styles.referenceTdLabel}>SII</td>
+          <td style={styles.referenceTd}>&lt;754</td>
+          <td style={styles.referenceTd}>—</td>
+          <td style={styles.referenceTd}>≥754</td>
+        </tr>
+
+        <tr style={styles.referenceTrEven}>
+          <td style={styles.referenceTdLabel}>SIRI</td>
+          <td style={styles.referenceTd}>≤1,56</td>
+          <td style={styles.referenceTd}>—</td>
+          <td style={styles.referenceTd}>&gt;1,56</td>
+        </tr>
+
+        
+
+        <tr style={styles.referenceTrEven}>
+          <td style={styles.referenceTdLabel}>Índice TyG</td>
+          <td style={styles.referenceTd}>&lt;4,65</td>
+          <td style={styles.referenceTd}>—</td>
+          <td style={styles.referenceTd}>≥4,65</td>
+        </tr>
+
+        <tr style={styles.referenceTrOdd}>
+          <td style={styles.referenceTdLabel}>TyG × IMC</td>
+          <td style={styles.referenceTd}>&lt;121,66</td>
+          <td style={styles.referenceTd}>—</td>
+          <td style={styles.referenceTd}>≥121,66</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p style={styles.referenceNote}>
+    Os pontos de corte apresentados são baseados na literatura utilizada nesta
+    calculadora e destinam-se ao apoio da interpretação clínica. Os resultados
+    devem sempre ser avaliados em conjunto com o quadro clínico, métodos
+    laboratoriais e julgamento profissional.
+  </p>
+</div>
+
+</>
+)}
+</div>
+</main>
+</div>
+);
 }
 
 const styles = {
@@ -711,6 +917,7 @@ const styles = {
     alignItems: "center",
     justifyContent: "space-between",
     gap: "20px",
+    flexWrap: "wrap",
   },
 
   logoContainer: {
@@ -728,7 +935,7 @@ const styles = {
   nav: {
     display: "flex",
     alignItems: "center",
-    gap: "26px",
+    gap: "18px",
     flexWrap: "wrap",
   },
 
@@ -821,6 +1028,23 @@ const styles = {
     fontSize: "16px",
     cursor: "pointer",
     boxShadow: "0 8px 18px rgba(37, 99, 235, 0.22)",
+  },
+
+  actions: {
+    display: "flex",
+    gap: "12px",
+    flexWrap: "wrap",
+  },
+
+  secondaryButton: {
+    background: "#0f766e",
+    boxShadow: "0 8px 18px rgba(15, 118, 110, 0.22)",
+  },
+
+  disabledButton: {
+    opacity: 0.6,
+    cursor: "not-allowed",
+    boxShadow: "none",
   },
 
   error: {
@@ -962,27 +1186,66 @@ const styles = {
     lineHeight: 1.5,
   },
 
-  referenceTableWrapper: {
+   referenceTableWrapper: {
     width: "100%",
     overflowX: "auto",
-    border: "1px solid #e2e8f0",
-    borderRadius: "16px",
+    border: "1px solid #dbe4ee",
+    borderRadius: "18px",
     background: "#ffffff",
+    marginTop: "18px",
   },
 
   referenceTable: {
     width: "100%",
-    borderCollapse: "separate",
-    borderSpacing: 0,
-    minWidth: "760px",
+    minWidth: "900px",
+    borderCollapse: "collapse",
   },
 
   referenceTh: {
     background: "#f8fafc",
     color: "#0f172a",
-    fontSize: "14px",
     fontWeight: 700,
+    fontSize: "15px",
+    padding: "16px 18px",
     textAlign: "left",
-    padding: "15px",
-  }
-}
+    borderBottom: "1px solid #e2e8f0",
+    whiteSpace: "nowrap",
+  },
+
+  referenceTd: {
+    padding: "14px 18px",
+    fontSize: "15px",
+    color: "#334155",
+    borderBottom: "1px solid #edf2f7",
+    whiteSpace: "nowrap",
+  },
+
+  referenceTdLabel: {
+    padding: "14px 18px",
+    fontSize: "15px",
+    fontWeight: 600,
+    color: "#0f172a",
+    borderBottom: "1px solid #edf2f7",
+    whiteSpace: "nowrap",
+  },
+
+  referenceTrOdd: {
+    background: "#ffffff",
+  },
+
+  referenceTrEven: {
+    background: "#f8fafc",
+  },
+
+  referenceNote: {
+    marginTop: "18px",
+    color: "#64748b",
+    fontSize: "14px",
+    lineHeight: 1.7,
+  },
+};
+
+ 
+
+  
+

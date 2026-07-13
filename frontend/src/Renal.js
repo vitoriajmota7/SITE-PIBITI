@@ -1,6 +1,11 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";
+import ExportResultsButton from "./ExportResultsButton";
+import {
+  hasStoredCalculatorResults,
+  saveCalculatorResult,
+} from "./exportResults";
 
 export default function Renal() {
   const navigate = useNavigate();
@@ -20,6 +25,10 @@ export default function Renal() {
 
   const [resultado, setResultado] =
     useState(null);
+  const [erro, setErro] = useState("");
+  const [hasExportData, setHasExportData] = useState(() =>
+    hasStoredCalculatorResults()
+  );
 
   function getNavStyle(path) {
     const ativo =
@@ -214,9 +223,14 @@ export default function Renal() {
     };
   }
 
+  function handleExportEmpty() {
+    setErro("Faça pelo menos um cálculo antes de exportar a planilha.");
+  }
+
  async function calcularTudo(e) {
   console.log("FUNÇÃO EXECUTOU");
   e.preventDefault();
+  setErro("");
 
   const idade =
     Number(form.idade);
@@ -345,6 +359,51 @@ export default function Renal() {
   setResultado(
     novosResultados
   );
+
+  saveCalculatorResult("renal", {
+    patient: {
+      sexo: form.sexo,
+      idade,
+      peso: peso.toFixed(1),
+      altura,
+    },
+    results: {
+      "CKD-EPI 2021": novosResultados.ckdEpi,
+      "Cockcroft-Gault": novosResultados.cockcroft,
+      NKDEP: novosResultados.nkdep,
+      Clearance: novosResultados.clearance,
+      RACU: novosResultados.racu,
+      "Relacao Ureia/Creatinina": novosResultados.relacaoUC,
+    },
+    units: {
+      "CKD-EPI 2021": "mL/min/1,73m2",
+      "Cockcroft-Gault": "mL/min/1,73m2",
+      NKDEP: "mL/min/1,73m2",
+      Clearance: "mL/min/1,73m2",
+      RACU: "mg/g",
+      "Relacao Ureia/Creatinina": "",
+    },
+    statuses: {
+      "CKD-EPI 2021": getStatus(Number(novosResultados.ckdEpi)).texto,
+      "Cockcroft-Gault": getStatus(Number(novosResultados.cockcroft)).texto,
+      NKDEP: getStatus(Number(novosResultados.nkdep)).texto,
+      Clearance: novosResultados.clearance
+        ? getStatus(Number(novosResultados.clearance)).texto
+        : "",
+      RACU: novosResultados.racu ? "Informativo" : "",
+      "Relacao Ureia/Creatinina": novosResultados.relacaoUC ? "Informativo" : "",
+    },
+    references: {
+      "CKD-EPI 2021": ">= 90 normal",
+      "Cockcroft-Gault": ">= 90 normal",
+      NKDEP: ">= 90 normal",
+      Clearance: ">= 90 normal",
+      RACU: "< 30 mg/g",
+      "Relacao Ureia/Creatinina": "10-20",
+    },
+  });
+
+  setHasExportData(true);
 
   try {
     await axios.post(
@@ -519,13 +578,20 @@ export default function Renal() {
           </button>
 
           <button
-            style={getNavStyle("/Renal")}
-            onClick={() => navigate("/Renal")}
+            style={getNavStyle("/renal")}
+            onClick={() => navigate("/renal")}
           >
             Renal
           </button>
 
-          <button style={styles.navLink}>Contato</button>
+          <button
+            style={getNavStyle("/importacao")}
+            onClick={() => navigate("/importacao")}
+          >
+            Importação
+          </button>
+
+          <button style={styles.navLink} onClick={() => navigate("/")}>Contato</button>
         </nav>
       </header>
 
@@ -640,6 +706,18 @@ export default function Renal() {
                         onChange={
                           handleChange
                         }
+                          placeholder={
+    {
+      idade: "Ex.: 45",
+      peso: "Ex.: 70,5 kg",
+      altura: "Ex.: 170 cm",
+      creatininaSerica: "Ex.: 1,0 mg/dL",
+      creatininaUrinaria: "Ex.: 120 mg/dL",
+      albuminuria: "Ex.: 30 mg/L",
+      volumeUrinario: "Ex.: 1500 mL/24h",
+      ureia: "Ex.: 40 mg/dL",
+    }[name]
+  }
                         style={
                           styles.input
                         }
@@ -650,13 +728,32 @@ export default function Renal() {
               )}
             </div>
 
-            <button
-  type="submit"
-  style={styles.button}
->
-  Calcular
-</button>
+            <div style={styles.actions}>
+              <button
+                type="submit"
+                style={styles.button}
+              >
+                Calcular
+              </button>
+
+              <ExportResultsButton
+                disabled={!hasExportData}
+                onExported={() => setErro("")}
+                onEmpty={handleExportEmpty}
+                style={{
+                  ...styles.button,
+                  ...styles.secondaryButton,
+                  ...(hasExportData ? null : styles.disabledButton),
+                }}
+              />
+            </div>
           </form>
+
+          {erro && (
+            <div style={styles.error}>
+              {erro}
+            </div>
+          )}
 
           {resultado && (
             <>
@@ -860,83 +957,49 @@ export default function Renal() {
                       </tr>
                     </thead>
 
-                    <tbody>
-                      <tr
-                        style={
-                          styles.referenceTrOdd
-                        }
-                      >
-                        <td
-                          style={
-                            styles.referenceTdLabel
-                          }
-                        >
-                          CKD-EPI
-                        </td>
+                  <tbody>
+  <tr style={styles.referenceTrOdd}>
+    <td style={styles.referenceTdLabel}>CKD-EPI 2021</td>
+    <td style={styles.referenceTd}>≥ 90</td>
+    <td style={styles.referenceTd}>60–89</td>
+    <td style={styles.referenceTd}>&lt; 60</td>
+  </tr>
 
-                        <td
-                          style={
-                            styles.referenceTd
-                          }
-                        >
-                          ≥ 90
-                        </td>
+  <tr style={styles.referenceTrEven}>
+    <td style={styles.referenceTdLabel}>Cockcroft-Gault</td>
+    <td style={styles.referenceTd}>≥ 90</td>
+    <td style={styles.referenceTd}>60–89</td>
+    <td style={styles.referenceTd}>&lt; 60</td>
+  </tr>
 
-                        <td
-                          style={
-                            styles.referenceTd
-                          }
-                        >
-                          60–89
-                        </td>
+  <tr style={styles.referenceTrOdd}>
+    <td style={styles.referenceTdLabel}>NKDEP (MDRD)</td>
+    <td style={styles.referenceTd}>≥ 90</td>
+    <td style={styles.referenceTd}>60–89</td>
+    <td style={styles.referenceTd}>&lt; 60</td>
+  </tr>
 
-                        <td
-                          style={
-                            styles.referenceTd
-                          }
-                        >
-                          &lt; 60
-                        </td>
-                      </tr>
+  <tr style={styles.referenceTrEven}>
+    <td style={styles.referenceTdLabel}>Clearance de Creatinina</td>
+    <td style={styles.referenceTd}>≥ 90</td>
+    <td style={styles.referenceTd}>60–89</td>
+    <td style={styles.referenceTd}>&lt; 60</td>
+  </tr>
 
-                      <tr
-                        style={
-                          styles.referenceTrEven
-                        }
-                      >
-                        <td
-                          style={
-                            styles.referenceTdLabel
-                          }
-                        >
-                          RACU
-                        </td>
+  <tr style={styles.referenceTrOdd}>
+    <td style={styles.referenceTdLabel}>RACU</td>
+    <td style={styles.referenceTd}>&lt; 30 mg/g</td>
+    <td style={styles.referenceTd}>30–300 mg/g</td>
+    <td style={styles.referenceTd}>&gt; 300 mg/g</td>
+  </tr>
 
-                        <td
-                          style={
-                            styles.referenceTd
-                          }
-                        >
-                          &lt; 30
-                        </td>
-
-                        <td
-                          style={
-                            styles.referenceTd
-                          }
-                        >
-                          30–300
-                        </td>
-
-                        <td
-                          style={
-                            styles.referenceTd
-                          }
-                        >
-                          &gt; 300
-                        </td>
-                      </tr>
-                    </tbody>
+  <tr style={styles.referenceTrEven}>
+    <td style={styles.referenceTdLabel}>Relação Ureia/Creatinina</td>
+    <td style={styles.referenceTd}>10–20</td>
+    <td style={styles.referenceTd}>20–30</td>
+    <td style={styles.referenceTd}>&gt; 30</td>
+  </tr>
+</tbody>
                   </table>
                 </div>
               </div>
@@ -963,6 +1026,8 @@ const styles = {
     justifyContent:
       "space-between",
     alignItems: "center",
+    gap: "20px",
+    flexWrap: "wrap",
   },
 
   logo: {
@@ -972,7 +1037,8 @@ const styles = {
 
   nav: {
     display: "flex",
-    gap: "24px",
+    gap: "18px",
+    flexWrap: "wrap",
   },
 
   navLink: {
@@ -1049,6 +1115,30 @@ const styles = {
     borderRadius: "12px",
     fontWeight: 700,
     cursor: "pointer",
+  },
+
+  actions: {
+    display: "flex",
+    gap: "12px",
+    flexWrap: "wrap",
+  },
+
+  secondaryButton: {
+    background: "#0f766e",
+  },
+
+  disabledButton: {
+    opacity: 0.6,
+    cursor: "not-allowed",
+  },
+
+  error: {
+    marginTop: "18px",
+    background: "#fff7ed",
+    color: "#9a3412",
+    border: "1px solid #fdba74",
+    borderRadius: "12px",
+    padding: "14px",
   },
 
   resultsGrid: {

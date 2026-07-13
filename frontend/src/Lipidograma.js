@@ -1,6 +1,11 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";
+import ExportResultsButton from "./ExportResultsButton";
+import {
+  hasStoredCalculatorResults,
+  saveCalculatorResult,
+} from "./exportResults";
 
 export default function Lipidograma() {
   const navigate = useNavigate();
@@ -19,6 +24,9 @@ export default function Lipidograma() {
 
   const [resultado, setResultado] = useState(null);
   const [erro, setErro] = useState("");
+  const [hasExportData, setHasExportData] = useState(() =>
+    hasStoredCalculatorResults()
+  );
 
   function getNavStyle(path) {
     const ativo = location.pathname === path;
@@ -61,8 +69,7 @@ export default function Lipidograma() {
     }
 
     if (tipo === "tyg") {
-      return "Índice informativo calculado com triglicerídeos e glicose em jejum; interpretar no contexto clínico.";
-    }
+ return "Ideal: < 4,65 | Alterado: ≥ 4,65";    }
 
     return "Referência informativa";
   }
@@ -203,13 +210,22 @@ export default function Lipidograma() {
     }
 
     if (tipo === "tyg") {
-      return {
-        status: "Informativo",
-        corFundo: "#e0f2fe",
-        corTexto: "#075985",
-        corBorda: "#7dd3fc",
-      };
-    }
+  if (valor < 4.65) {
+    return {
+      status: "Ideal",
+      corFundo: "#dcfce7",
+      corTexto: "#166534",
+      corBorda: "#86efac",
+    };
+  }
+
+  return {
+    status: "Alterado",
+    corFundo: "#fee2e2",
+    corTexto: "#991b1b",
+    corBorda: "#fca5a5",
+  };
+}
 
     return {
       status: "Informativo",
@@ -279,6 +295,10 @@ export default function Lipidograma() {
       (tg / 8.56 + (tg * nonHDL) / 2140 - (tg * tg) / 16100) -
       9.44
     );
+  }
+
+  function handleExportEmpty() {
+    setErro("Faça pelo menos um cálculo antes de exportar a planilha.");
   }
 
   async function calcularTudo(e) {
@@ -370,9 +390,9 @@ export default function Lipidograma() {
     }
 
     observacaoTyG =
-      "O índice TyG foi calculado por ln[(triglicerídeos × glicose) / 2] e deve ser interpretado em conjunto com o contexto clínico.";
-
-    setResultado({
+      observacaoTyG =
+  "Valores inferiores a 4,65 são considerados ideais. Valores iguais ou superiores a 4,65 sugerem maior probabilidade de resistência à insulina e devem ser interpretados em conjunto com a avaliação clínica.";
+    const novoResultado = {
       dadosPaciente: {
         sexo: form.sexo,
         idade,
@@ -419,8 +439,60 @@ export default function Lipidograma() {
         ldlSampson:
           ldlSampson !== null ? getStatusConfig("ldl", ldlSampson) : null,
       },
-      
+    };
+
+    setResultado(novoResultado);
+
+    saveCalculatorResult("lipidograma", {
+      patient: novoResultado.dadosPaciente,
+      results: {
+        IMC: novoResultado.imc,
+        "LDL-c Friedewald": novoResultado.ldlFriedewald,
+        "LDL-c Martin": novoResultado.ldlMartin,
+        "LDL-c Sampson": novoResultado.ldlSampson,
+        "Colesterol nao-HDL": novoResultado.naoHDL,
+        "VLDL-c estimado": novoResultado.vldl,
+        "Relacao TG/HDL-c": novoResultado.relacaoTGHDL,
+        "Relacao CT/HDL-c": novoResultado.relacaoCTHDL,
+        "Indice TyG": novoResultado.tyg,
+      },
+      units: {
+        IMC: "kg/m2",
+        "LDL-c Friedewald": "mg/dL",
+        "LDL-c Martin": "mg/dL",
+        "LDL-c Sampson": "mg/dL",
+        "Colesterol nao-HDL": "mg/dL",
+        "VLDL-c estimado": "mg/dL",
+        "Relacao TG/HDL-c": "",
+        "Relacao CT/HDL-c": "",
+        "Indice TyG": "",
+      },
+      statuses: {
+        IMC: novoResultado.classificacoes.imc.status,
+        "LDL-c Friedewald":
+          novoResultado.classificacoes.ldlFriedewald?.status || "",
+        "LDL-c Martin": novoResultado.classificacoes.ldlMartin?.status || "",
+        "LDL-c Sampson": novoResultado.classificacoes.ldlSampson?.status || "",
+        "Colesterol nao-HDL": novoResultado.classificacoes.naoHDL.status,
+        "VLDL-c estimado": novoResultado.classificacoes.vldl.status,
+        "Relacao TG/HDL-c": novoResultado.classificacoes.relacaoTGHDL.status,
+        "Relacao CT/HDL-c": novoResultado.classificacoes.relacaoCTHDL.status,
+        "Indice TyG": novoResultado.classificacoes.tyg.status,
+      },
+      references: {
+        IMC: novoResultado.referencias.imc,
+        "LDL-c Friedewald": novoResultado.referencias.ldlFriedewald,
+        "LDL-c Martin": novoResultado.referencias.ldlMartin,
+        "LDL-c Sampson": novoResultado.referencias.ldlSampson,
+        "Colesterol nao-HDL": novoResultado.referencias.naoHDL,
+        "VLDL-c estimado": novoResultado.referencias.vldl,
+        "Relacao TG/HDL-c": novoResultado.referencias.relacaoTGHDL,
+        "Relacao CT/HDL-c": novoResultado.referencias.relacaoCTHDL,
+        "Indice TyG": novoResultado.referencias.tyg,
+      },
     });
+
+    setHasExportData(true);
 
     try {
   await axios.post(
@@ -581,13 +653,20 @@ export default function Lipidograma() {
           </button>
 
           <button
-            style={getNavStyle("/Renal")}
-            onClick={() => navigate("/Renal")}
+            style={getNavStyle("/renal")}
+            onClick={() => navigate("/renal")}
           >
             Renal
           </button>
 
-          <button style={styles.navLink}>Contato</button>
+          <button
+            style={getNavStyle("/importacao")}
+            onClick={() => navigate("/importacao")}
+          >
+            Importação
+          </button>
+
+          <button style={styles.navLink} onClick={() => navigate("/")}>Contato</button>
         </nav>
 
         
@@ -708,11 +787,22 @@ export default function Lipidograma() {
               </div>
             </div>
 
-            <button type="submit" style={styles.button}>
-              Calcular
-            </button>
+            <div style={styles.actions}>
+              <button type="submit" style={styles.button}>
+                Calcular
+              </button>
 
-            
+              <ExportResultsButton
+                disabled={!hasExportData}
+                onExported={() => setErro("")}
+                onEmpty={handleExportEmpty}
+                style={{
+                  ...styles.button,
+                  ...styles.secondaryButton,
+                  ...(hasExportData ? null : styles.disabledButton),
+                }}
+              />
+            </div>
           </form>
 
           {erro && <div style={styles.error}>{erro}</div>}
@@ -813,16 +903,41 @@ export default function Lipidograma() {
                   referencia: resultado.referencias.relacaoCTHDL,
                 })}
 
-                {renderResultado({
-                  titulo: "Índice TyG",
-                  valor: resultado.tyg,
-                  classificacao: resultado.classificacoes.tyg,
-                  explicacao:
-                    "O índice TyG foi calculado usando triglicerídeos e glicose em jejum pela fórmula logarítmica solicitada.",
-                  referencia: resultado.referencias.tyg,
-                  observacao: resultado.observacaoTyG,
-                })}
+                
               </div>
+              <div
+  style={{
+    display: "flex",
+    alignItems: "flex-start",
+    gap: "24px",
+    marginTop: "24px",
+  }}
+>
+  <div style={{ width: "300px", flexShrink: 0 }}>
+    {renderResultado({
+      titulo: "Índice TyG",
+      valor: resultado.tyg,
+      classificacao: resultado.classificacoes.tyg,
+      explicacao:
+        "O índice TyG foi calculado usando triglicerídeos e glicose em jejum pela fórmula logarítmica solicitada.",
+      referencia: resultado.referencias.tyg,
+      observacao: resultado.observacaoTyG,
+    })}
+  </div>
+
+  <div style={{ flex: 0.75 }}>
+    <img
+      src="/tabela.png"
+      alt="Tabela"
+      style={{
+        width: "100%",
+        height: "auto",
+        display: "block",
+        borderRadius: "12px",
+      }}
+    />
+  </div>
+</div>
 
               <div style={styles.explanationBox}>
                 <h3 style={styles.explanationTitle}>Como os resultados foram obtidos</h3>
@@ -875,12 +990,7 @@ export default function Lipidograma() {
                         <td style={styles.referenceTd}>≥ 240 mg/dL</td>
                       </tr>
 
-                      <tr style={styles.referenceTrEven}>
-                        <td style={styles.referenceTdLabel}>LDL-c (calculado)</td>
-                        <td style={styles.referenceTd}>&lt; 100 mg/dL</td>
-                        <td style={styles.referenceTd}>130–159 mg/dL</td>
-                        <td style={styles.referenceTd}>≥ 160 mg/dL</td>
-                      </tr>
+                    
 
                       <tr style={styles.referenceTrOdd}>
                         <td style={styles.referenceTdLabel}>HDL-c</td>
@@ -889,12 +999,7 @@ export default function Lipidograma() {
                         <td style={styles.referenceTd}>&lt; 40 mg/dL</td>
                       </tr>
 
-                      <tr style={styles.referenceTrEven}>
-                        <td style={styles.referenceTdLabel}>Colesterol não-HDL</td>
-                        <td style={styles.referenceTd}>&lt; 130 mg/dL</td>
-                        <td style={styles.referenceTd}>160–189 mg/dL</td>
-                        <td style={styles.referenceTd}>≥ 190 mg/dL</td>
-                      </tr>
+                    
 
                       <tr style={styles.referenceTrOdd}>
                         <td style={styles.referenceTdLabel}>VLDL-c (estimado)</td>
@@ -919,9 +1024,9 @@ export default function Lipidograma() {
 
                       <tr style={styles.referenceTrEven}>
                         <td style={styles.referenceTdLabel}>Índice TyG</td>
-                        <td style={styles.referenceTd}>Informativo</td>
-                        <td style={styles.referenceTd}>—</td>
-                        <td style={styles.referenceTd}>Interpretar no contexto clínico</td>
+                        <td style={styles.referenceTd}>&lt; 4,65</td>
+  <td style={styles.referenceTd}>—</td>
+  <td style={styles.referenceTd}>≥ 4,65</td>
                       </tr>
                     </tbody>
                   </table>
@@ -958,6 +1063,7 @@ const styles = {
     alignItems: "center",
     justifyContent: "space-between",
     gap: "20px",
+    flexWrap: "wrap",
   },
 
   logoContainer: {
@@ -975,7 +1081,7 @@ const styles = {
   nav: {
     display: "flex",
     alignItems: "center",
-    gap: "26px",
+    gap: "18px",
     flexWrap: "wrap",
   },
 
@@ -1070,6 +1176,23 @@ const styles = {
     boxShadow: "0 8px 18px rgba(37, 99, 235, 0.22)",
   },
 
+  actions: {
+    display: "flex",
+    gap: "12px",
+    flexWrap: "wrap",
+  },
+
+  secondaryButton: {
+    background: "#0f766e",
+    boxShadow: "0 8px 18px rgba(15, 118, 110, 0.22)",
+  },
+
+  disabledButton: {
+    opacity: 0.6,
+    cursor: "not-allowed",
+    boxShadow: "none",
+  },
+
   error: {
     marginTop: "18px",
     background: "#fff7ed",
@@ -1106,6 +1229,7 @@ const styles = {
     gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
     gap: "16px",
   },
+  
 
   resultadoCard: {
     borderRadius: "16px",
