@@ -254,12 +254,6 @@ if (tipo === "tygImc") {
     corBorda: "#fca5a5",
   };
 }
-return {
-  status: "Informativo",
-  corFundo: "#e0f2fe",
-  corTexto: "#075985",
-  corBorda: "#7dd3fc",
-};
 
   return {
     status: "Informativo",
